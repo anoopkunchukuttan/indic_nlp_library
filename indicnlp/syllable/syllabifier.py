@@ -161,16 +161,15 @@ def orthographic_syllabify_improved(word,lang,vocab=None):
             syllables_mask.append('0')
 
         elif si.is_vowel(v):
+            # the anusvaara belongs to this syllable, never to the next one
+            if not (i+1<len(word) and si.is_anusvaar(p_vectors[i+1])):
+                syllables.append(' ')
+                syllables_mask.append('0')
 
-            anu_nonplos= ( i+2<len(word) and \
-                           si.is_anusvaar(p_vectors[i+1]) and \
-                           not si.is_plosive(p_vectors[i+2])\
-                         )
-            
-            anu_eow= ( i+2==len(word) and \
-                           si.is_anusvaar(p_vectors[i+1]) )
-
-            if not(anu_nonplos or anu_eow):              
+        elif si.is_anusvaar(v):
+            # the anusvaara closes this syllable: the next letter starts a new one
+            if i+1<len(word) and (si.is_consonant(p_vectors[i+1]) or \
+                    (si.is_vowel(p_vectors[i+1]) and not si.is_dependent_vowel(p_vectors[i+1]))):
                 syllables.append(' ')
                 syllables_mask.append('0')
 
@@ -183,16 +182,6 @@ def orthographic_syllabify_improved(word,lang,vocab=None):
                     not si.is_dependent_vowel(p_vectors[i+1]): 
                 syllables.append(' ')
                 syllables_mask.append('0')
-            elif si.is_anusvaar(p_vectors[i+1]):
-                anu_nonplos= ( i+2<len(word) and \
-                               not si.is_plosive(p_vectors[i+2])\
-                             )
-                
-                anu_eow= i+2==len(word) 
-
-                if not(anu_nonplos or anu_eow):              
-                    syllables.append(' ')
-                    syllables_mask.append('0')
 
     syllables_mask=''.join(syllables_mask)
     syllables=''.join(syllables)
@@ -242,16 +231,14 @@ def orthographic_syllabify(word,lang,vocab=None):
             syllables.append(' ')
 
         elif si.is_vowel(v):
+            # the anusvaara belongs to this syllable, never to the next one
+            if not (i+1<len(word) and si.is_anusvaar(p_vectors[i+1])):
+                syllables.append(' ')
 
-            anu_nonplos= ( i+2<len(word) and \
-                           si.is_anusvaar(p_vectors[i+1]) and \
-                           not si.is_plosive(p_vectors[i+2])\
-                         )
-            
-            anu_eow= ( i+2==len(word) and \
-                           si.is_anusvaar(p_vectors[i+1]) )
-
-            if not(anu_nonplos or anu_eow):              
+        elif si.is_anusvaar(v):
+            # the anusvaara closes this syllable: the next letter starts a new one
+            if i+1<len(word) and (si.is_consonant(p_vectors[i+1]) or \
+                    (si.is_vowel(p_vectors[i+1]) and not si.is_dependent_vowel(p_vectors[i+1]))):
                 syllables.append(' ')
 
         elif i+1<len(word) and \
@@ -261,15 +248,6 @@ def orthographic_syllabify(word,lang,vocab=None):
             elif si.is_vowel(p_vectors[i+1]) and \
                     not si.is_dependent_vowel(p_vectors[i+1]): 
                 syllables.append(' ')
-            elif si.is_anusvaar(p_vectors[i+1]):
-                anu_nonplos= ( i+2<len(word) and \
-                               not si.is_plosive(p_vectors[i+2])\
-                             )
-                
-                anu_eow= i+2==len(word) 
-
-                if not(anu_nonplos or anu_eow):              
-                    syllables.append(' ')
 
     syllables_list = ''.join(syllables).strip().split(' ') 
     return(char_backoff(syllables_list,vocab))
@@ -290,12 +268,19 @@ def orthographic_simple_syllabify(word,lang,vocab=None):
                 (not si.is_valid(p_vectors[i+1]) or si.is_misc(p_vectors[i+1])):
             syllables.append(' ')
 
-        elif not si.is_valid(v) or si.is_misc(v) or si.is_vowel(v):
+        elif not si.is_valid(v) or si.is_misc(v) or \
+                (si.is_vowel(v) and not (i+1<len(word) and si.is_anusvaar(p_vectors[i+1]))):
             syllables.append(' ')
+
+        elif si.is_anusvaar(v):
+            # the anusvaara closes this syllable: the next letter starts a new one
+            if i+1<len(word) and (si.is_consonant(p_vectors[i+1]) or \
+                    (si.is_vowel(p_vectors[i+1]) and not si.is_dependent_vowel(p_vectors[i+1]))):
+                syllables.append(' ')
 
         elif i+1<len(word) and \
              (si.is_consonant(v) or si.is_nukta(v)) and \
-             (si.is_consonant(p_vectors[i+1]) or si.is_anusvaar(p_vectors[i+1])):
+             si.is_consonant(p_vectors[i+1]):
             syllables.append(' ')
 
     syllables_list = ''.join(syllables).strip().split(' ') 
