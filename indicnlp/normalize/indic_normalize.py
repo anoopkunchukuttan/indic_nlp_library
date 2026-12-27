@@ -850,20 +850,21 @@ class UrduNormalizer(NormalizerI):
         self.lang = lang
         self.remove_nuktas = remove_nuktas
     
+        # urduhack has no `preprocessing` module: normalize_whitespace lives in
+        # `urduhack.preprocess`, and the spacing helpers are in `urduhack.normalization`.
         from urduhack.normalization import (
             remove_diacritics,
             normalize_characters,
-            normalize_combine_characters
-        ) # TODO: Use only required normalizers
-        from urduhack.preprocessing import (
-            normalize_whitespace,
+            normalize_combine_characters,
             digits_space,
-            all_punctuations_space,
-            english_characters_space
-        )
+            punctuations_space,
+            english_characters_space,
+        )  # TODO: Use only required normalizers
+        from urduhack.preprocess import normalize_whitespace
+
         self.normalize_whitespace = normalize_whitespace
         self.digits_space = digits_space
-        self.all_punctuations_space = all_punctuations_space
+        self.all_punctuations_space = punctuations_space
         self.english_characters_space = english_characters_space
 
         self.remove_diacritics = remove_diacritics
