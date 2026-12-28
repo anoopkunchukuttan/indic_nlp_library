@@ -725,8 +725,12 @@ class TeluguNormalizer(BaseNormalizer):
         # dependent vowels
         text=text.replace('\u0c46\u0c56','\u0c48')
 
-        # correct visarge 
-        text=re.sub(r'([\u0c00-\u0c7f]):','\\1\u0c03',text)
+        # correct visarga
+        # A visarga cannot follow the virama, so a word ending in a consonant
+        # cluster keeps its colon: 'హైదరాబాద్:' used to become 'హైదరాబాద్ః',
+        # which is not a well-formed Telugu sequence (#73). The virama is
+        # U+0C4D, so it is the one code point in the block left out below.
+        text=re.sub(r'([\u0c00-\u0c4c\u0c4e-\u0c7f]):','\\1\u0c03',text)
 
         return text
 
